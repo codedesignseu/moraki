@@ -104,7 +104,16 @@
         }
       ],
       "expo-web-browser",
-      "./plugins/withPortraitNotRequired"
+      "./plugins/withPortraitNotRequired",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "extraProguardRules": "# Moraki: classes reached from native code or by name.\n-keep class expo.modules.sqlite.** { *; }\n-keep class expo.modules.homewidget.** { *; }\n"
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

@@ -121,6 +121,13 @@ to it whenever a task's done-when can only be met on a device.
       the app (Safari view / Custom Tab) and closing it returns to About. In
       Play Console, the new release no longer warns about
       `android.hardware.screen.portrait`.
+- [ ] L-F11: R8 changes only release builds, so test an Android **preview**
+      build from `build/android-r8` before any production build: fresh
+      install reaches Home; log a feed, a diaper and a sleep; restart and the
+      history is there (SQLCipher); sign in with Google; join a household by
+      code and see entries sync; reminders arrive; the home widget shows the
+      last feed; Settings → export works; About → Terms opens. Then check
+      Sentry for new Android issues from that build.
 
 ---
 
@@ -423,6 +430,7 @@ Steps and status in `docs/11-go-live.md`, sections F and G.
 - [x] L-F9 the store badges' App Store link has no country: check it opens on a computer once the listing is public, else use `/cy/` and `/gr/` — depends: L-04 — status: done 2026-11-22: the link without a country returned 404 while `/cy/` and `/gr/` opened. `public/` uses `/cy/` in English and `/gr/` in Greek. The owner uploaded the site the same day, and the live badges and both `.well-known` files were checked
 - [ ] L-F10 record the Play Data safety answers as submitted, from the public listing, in `docs/store/app-privacy-answers.md` — depends: A-08 — status: pending
 - [x] L-F7 MORAKI-6: `Linking.openURL` failed for the terms page on build 14 — catch the failure and/or open links with `expo-web-browser` (native, needs a new build: iOS 15, Android versionCode 4). Same build: make `android.hardware.screen.portrait` not required — done 2026-12-24 in code: #241 catches the failure; `fix/in-app-browser` opens web pages in the in-app browser (`expo-web-browser`), falls back to the system, then to the alert with the address; `plugins/withPortraitNotRequired.js` marks the portrait feature `required="false"` (checked in `expo config --type introspect`). Ships in the next native build; the device check (Terms opens in-app on iOS and Android) goes on the Waiting on device list
+- [ ] L-F11 `build(android): enable R8 in release builds` — Play Console flags "DEX code optimization below threshold (obfuscation 1%)", fix by Feb 2027 — status: in_progress 2026-12-24 on `build/android-r8`: `expo-build-properties` with `enableMinifyInReleaseBuilds` and keep rules for `expo.modules.sqlite` and `expo.modules.homewidget`; resource shrinking left off. Needs a preview build smoke test before it reaches a production build (see Waiting on device)
 
 ## Launch — Android (Google Play, Cyprus and Greece)
 
