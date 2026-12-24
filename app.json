@@ -61,7 +61,12 @@
       ],
       "expo-font",
       "expo-asset",
-      ["expo-secure-store", { "faceIDPermission": false }],
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       [
         "expo-notifications",
         {
@@ -97,7 +102,9 @@
             "backgroundColor": "#171411"
           }
         }
-      ]
+      ],
+      "expo-web-browser",
+      "./plugins/withPortraitNotRequired"
     ],
     "experiments": {
       "typedRoutes": true
