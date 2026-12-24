@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor, within } from 'expo-router/testing-library';
+import * as WebBrowser from 'expo-web-browser';
 import { Alert, Linking } from 'react-native';
 
 import type { EventsRepository } from '@/db/repositories/events';
@@ -61,6 +62,9 @@ describe('the disclaimer', () => {
   });
 
   it('links to the privacy policy, terms and support, as App Store guideline 5.1.1(i) asks', async () => {
+    const browsed = jest
+      .spyOn(WebBrowser, 'openBrowserAsync')
+      .mockResolvedValue({ type: WebBrowser.WebBrowserResultType.OPENED });
     const opened = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
     await openAbout();
     const legal = within(screen.getByTestId('about-legal'));
@@ -68,19 +72,32 @@ describe('the disclaimer', () => {
     await fireEvent.press(legal.getByRole('button', { name: 'Terms of use' }));
     await fireEvent.press(legal.getByRole('button', { name: 'Help and support' }));
     await fireEvent.press(legal.getByRole('button', { name: 'Email us' }));
-    expect(opened.mock.calls.map(([url]) => url)).toEqual([
+    await waitFor(() => expect(opened).toHaveBeenCalledTimes(1));
+    expect(browsed.mock.calls.map(([url]) => url)).toEqual([
       'https://moraki.app/privacy/',
       'https://moraki.app/terms/',
       'https://moraki.app/support/',
-      'mailto:hello@moraki.app',
     ]);
+    expect(opened.mock.calls.map(([url]) => url)).toEqual(['mailto:hello@moraki.app']);
     expect(legal.getByText(/hello@moraki.app/)).toBeOnTheScreen();
+  });
+
+  it('hands a page to the system when the in-app browser cannot open it (MORAKI-6)', async () => {
+    jest.spyOn(WebBrowser, 'openBrowserAsync').mockRejectedValue(new Error('No browser'));
+    const opened = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await openAbout();
+    const legal = within(screen.getByTestId('about-legal'));
+    await fireEvent.press(legal.getByRole('button', { name: 'Terms of use' }));
+    await waitFor(() => expect(opened).toHaveBeenCalledWith('https://moraki.app/terms/'));
+    expect(alert).not.toHaveBeenCalled();
   });
 
   it.each([
     ['Terms of use', 'moraki.app/terms'],
     ['Email us', 'hello@moraki.app'],
   ])('gives the address when the phone cannot open "%s" (MORAKI-6)', async (name, address) => {
+    jest.spyOn(WebBrowser, 'openBrowserAsync').mockRejectedValue(new Error('No browser'));
     jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('Unable to open URL'));
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await openAbout();
@@ -93,7 +110,9 @@ describe('the disclaimer', () => {
   });
 
   it('says nothing when the link opens', async () => {
-    jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    jest
+      .spyOn(WebBrowser, 'openBrowserAsync')
+      .mockResolvedValue({ type: WebBrowser.WebBrowserResultType.OPENED });
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await openAbout();
     const legal = within(screen.getByTestId('about-legal'));
